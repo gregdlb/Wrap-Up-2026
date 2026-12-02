@@ -17,19 +17,19 @@ const HOLD_SECONDS = 1.5;
  * Listed from the bottom layer up.
  */
 const PARTS = [
-  // 01c with Brevy: the logo draws itself, then the arc comes in. Still 4.3 s after its start.
+  // 01c with Brevy: the logo draws itself, then the arc comes in. Still 4.8 s after its start.
   { file: 'with-brevy', at: HOLD_SECONDS + 122 / 30 },
-  // 01b What a year: "What a year" (in the video), 2026 and the confetti; it flies out 3.1-3.5 s after its start.
+  // 01b What a year: "What a year" (in the video), 2026 and the confetti; it flies out 2.9-3.35 s after its start.
   { file: 'what-a-year', at: HOLD_SECONDS + 20 / 30 },
-  // 01 Welcome: the gift paper. The bow unties and the paper tears open 0.5-1.0 s after its start,
-  // showing what is under it.
+  // 01 Welcome: the gift paper. The ribbon unties 0.2-0.8 s after its start, then the paper tears open
+  // (0.8-1.05 s), showing what is under it.
   { file: 'welcome-gift', at: HOLD_SECONDS },
 ];
 
-/** Length of the intro: the 10 s of the reference video and the pause. The last video has been still for 1.6 s by then. */
+/** Length of the intro: the 10 s of the reference video and the pause. The last video ends then, still for 1.1 s. */
 const SECONDS = HOLD_SECONDS + 10;
 
-/** Seconds from the start: the texts of 01 Welcome come in, and leave with the header's logo while the paper opens. */
+/** Seconds from the start: the texts of 01 Welcome come in, and leave with the header's logo while the ribbon unties, just before the paper opens. */
 const TEXT = { in: { at: 0, seconds: 0.3, stagger: 0.08, offsetY: 12 }, out: { at: HOLD_SECONDS + 0.55, seconds: 0.3 } };
 
 /** The first frame of the gift video as a picture: it is what shows during the pause. */
@@ -148,7 +148,7 @@ export const introScreen: DemoScreen = {
       return { video, at };
     });
 
-    // The files are large (7 MB in all), so they are fetched in the order they are needed: each one once the
+    // The files are large (6 MB in all), so they are fetched in the order they are needed: each one once the
     // one shown before it can play through (or cannot be played). One that is still waiting when its time
     // comes starts to load then.
     const inOrder = [...steps].sort((a, b) => a.at - b.at);

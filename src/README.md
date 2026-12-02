@@ -720,15 +720,15 @@ The animator's layers come as video with a transparent background. They are not 
 | `06-personality-marathoner` | 06, The Marathoner | 1080 x 1080 px | 5 s | loop | 6 s |
 | `06-personality-weekend-warrior` | 06, Weekend Warrior | 1080 x 1080 px | 5 s | loop | 6 s |
 | `06-personality-juggler` | 06, The Juggler | 1080 x 1080 px | 5 s | loop | 6 s |
-| `01-welcome-gift` (and `.jpg`, its first frame) | 01, the gift paper | 1080 x 2346 px | 1.33 s, 30 fps | once | 11.5 s for the whole of 01 |
-| `01-what-a-year` | 01, "What a year" and 2026 | 1080 x 2346 px | 4.33 s, 30 fps | once | |
-| `01-with-brevy` | 01, the Brevy logo | 1080 x 2346 px | 6.97 s, 30 fps | once | |
+| `01-welcome-gift` (and `.jpg`, its first frame) | 01, the gift paper | 1080 x 2346 px | 1.3 s, 30 fps | once | 11.5 s for the whole of 01 |
+| `01-what-a-year` | 01, "What a year" and 2026 | 1080 x 2346 px | 3.43 s, 30 fps | once | |
+| `01-with-brevy` | 01, the Brevy logo | 1080 x 2346 px | 5.93 s, 30 fps | once | |
 | `04-hours-sun-moon` | 04 Hours | 1080 x 1200 px | 5 s, 24 fps | loop | 6 s |
 | `07-weeks-stones` | 07 Weeks in a row | 1080 x 640 px | 3.71 s, 24 fps | loop | 6 s |
 | `08-cared-for-hands` | 08 Who you cared for | 760 x 1000 px | 5 s, 24 fps | once | 6.5 s |
 | `10-top-caregiver-summit` | 10 Top caregiver | 1080 x 1080 px | 4 s, 24 fps | loop | 6 s |
 
-None has sound; the files are 0.1–1.6 MB each, except `01-what-a-year` (4.8 MB as `.mov`, 3.7 MB as `.webm`).
+None has sound; the files are 0.1–1.6 MB each, except `01-what-a-year` (4.6 MB as `.mov`, 2.4 MB as `.webm`).
 Every month of 05 and every personality of 06 has its video. All pictures are 3 video px per Figma px.
 
 **Once or loop.** A video marked "loop" ends where it starts: it repeats for as long as its screen is shown and
@@ -804,22 +804,23 @@ the animator's reference video of the whole intro, after a pause of 1.5 s on the
 
 | Layer, bottom to top | Starts at | What it shows |
 | --- | --- | --- |
-| `01-with-brevy` | 5.57 s (1.5 s + frame 122 of 30 a second) | The Brevy logo draws itself, the wordmark and the arc come in. Still from 9.9 s. |
-| `01-what-a-year` | 2.17 s (1.5 s + frame 20) | "What a year", 2026 and the confetti; they fly out at about 5.3–5.7 s. Empty at its start and from 5.7 s. |
-| `01-welcome-gift` | 1.5 s | The gift paper. The bow unties and the paper tears open at 2.0–2.5 s, showing the layer under it. Empty from 2.5 s. |
+| `01-with-brevy` | 5.57 s (1.5 s + frame 122 of 30 a second) | The Brevy logo draws itself, the wordmark and the arc come in. Still from 10.4 s; the file ends at 11.5 s. |
+| `01-what-a-year` | 2.17 s (1.5 s + frame 20) | "What a year", 2026 and the confetti; they fly out at about 5.1–5.5 s. Empty at its start and from 5.5 s. |
+| `01-welcome-gift` | 1.5 s | The gift paper. The ribbon unties at 1.7–2.3 s, then the paper tears open at 2.3–2.55 s, showing the layer under it. Empty from 2.7 s. |
 
 - **The pause.** For the first 1.5 s the gift paper stands still, so that the text on it can be read (the
   animator's video opens at once). A phone draws nothing of a video that has not played yet, so the first frame
   is in `video/` as a picture, `01-welcome-gift.jpg`: lay it right under the gift video, fitted the same way,
-  and hide it once the video shows frames of its own.
-- **The intro lasts 11.5 s**: the pause and the 10 s of the reference. The last video has stood still for 1.6 s
-  by then (its file holds the still picture for one more second).
+  and hide it once the video shows frames of its own. The paper's painted edges let the background through;
+  the picture has them on the emerald-500 of the screen.
+- **The intro lasts 11.5 s**: the pause and the 10 s of the reference. The last video ends at that moment and
+  has stood still for 1.1 s by then.
 - Fit each video like the background: `width: 100%; height: 100%; object-fit: cover`, centered. On a screen
   shorter than 360:782 its top and bottom are cut.
 - Start each video at its time on one clock. To seek to `t`, set each video's `currentTime` to `t` minus its
   start: before its start a video stays on its first frame, after its end on its last one (both empty for the
   first two). When the intro starts over, pause a video that is still running before you rewind it.
-- The three files weigh 7 MB together, so have them on the device before the intro starts. Over a network,
+- The three files weigh 6 MB together (3.6 MB as `.webm`), so have them on the device before the intro starts. Over a network,
   fetch them in the order they are needed (the gift first), and let the clock lead: a video that is behind it
   jumps to the clock's position, or is skipped if its time has passed, so the paper never opens over the logo.
 - With `prefers-reduced-motion` only the last frame of `01-with-brevy` shows: the logo. The other two videos
@@ -828,7 +829,8 @@ the animator's reference video of the whole intro, after a pause of 1.5 s on the
   `01-what-a-year` picture and cannot be changed. On the gift (frame "01 Welcome · Gift") there are "2026"
   (Rethink Sans ExtraBold 72 px, yellow-300, at left 16, top 120) and "Psst, Maria. / Your year is ready /
   to unwrap" (Rethink Sans Medium 16 px, line height 1.3, beige-50, at left 18, top 222), with the user's name.
-  The demo fades them in over the first 0.3 s and out at 2.05–2.35 s, while the paper opens.
+  The demo fades them in over the first 0.3 s and out at 2.05–2.35 s, while the ribbon unties: they are gone
+  when the paper tears open.
 - **SoundButton and Close stay for the whole intro**, where they are on every screen. The Brevy logo of the
   header leaves with the texts (the intro ends with its own large logo). 01 has no progress bar in Figma;
   the demo shows it only in the full story.
