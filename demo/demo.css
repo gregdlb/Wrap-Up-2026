@@ -128,6 +128,13 @@ body {
   justify-content: space-between;
 }
 
+/* The Brevy logo: brand-500 on light screens, olive-300 on dark ones. */
+.header__logo {
+  display: block;
+  flex: none;
+  color: #066e3d;
+}
+
 /* Sound button and Close, 8 px apart, as in the Figma header. */
 .header__actions {
   display: flex;
@@ -205,8 +212,11 @@ body {
   width: 100%;
 }
 
-/* Dark screens (09): light logo, close button and progress bar, as in Figma. */
-.screen--dark .header > img,
+/* Dark screens (01, 09, 10, 11): light logo, close button and progress bar, as in Figma. */
+.screen--dark .header__logo {
+  color: #dce7cf;
+}
+
 .screen--dark .header__close img {
   filter: brightness(0) invert(1);
 }

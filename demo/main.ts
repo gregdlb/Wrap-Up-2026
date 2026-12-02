@@ -87,7 +87,7 @@ const ui = {
   headline: byId('headline'),
   body: byId('body'),
   card: byId('card'),
-  logo: document.querySelector<HTMLElement>('.header > img')!,
+  logo: document.querySelector<SVGSVGElement>('.header__logo')!,
   stillsUnderArc: byId('stills-under-arc'),
   stillsUnderText: byId('stills-under-text'),
   stillsBehind: byId('stills-behind'),
