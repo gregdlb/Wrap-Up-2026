@@ -8,7 +8,12 @@ export interface CaredForPerson {
 export interface CaredForCardData {
     /** One or more people, in the order they should appear (most visits first). */
     people: CaredForPerson[];
-    /** Day of the first visit as `YYYY-MM-DD`. With one person the sticker reads "Since March 4". */
+    /** The year of the Wrap Up, e.g. 2026. A first visit in another year shows its year on the sticker. */
+    year: number;
+    /**
+     * Day of the first visit as `YYYY-MM-DD`. With one person the sticker reads "Since March 4",
+     * or "Since October 28, 2024" when the day is not in `year`.
+     */
     since?: string;
 }
 
@@ -25,15 +30,22 @@ export interface CaredForCardTargets {
 export interface CaredForCardLabels {
     visit: string;
     visits: string;
-    /** Word before the date on the sticker: "Since March 4". */
+    /** Words before the date on the sticker: "Since March 4". Defaults to "Since", or "Desde el" for `locale: 'es'`. */
     since: string;
     /** Word after the count on the sticker for several people: "2 people, 214 visits". */
     people: string;
 }
 
+/**
+ * Language of the date on the sticker: 'en' ("Since March 4") or 'es' ("Desde el 4 de marzo").
+ * Any BCP 47 tag works too (e.g. 'en-US', 'es-MX'): the date and the numbers follow it, and a Spanish one
+ * also gives the Spanish words before the date.
+ */
+export type CaredForCardLocale = 'en' | 'es' | (string & {});
+
 export interface CaredForCardOptions extends WrapUpOptions {
-    /** Locale for the date and number formatting. Defaults to "en-US". */
-    locale?: string;
+    /** Locale for the date and number formatting. Defaults to 'en'. */
+    locale?: CaredForCardLocale;
     labels?: Partial<CaredForCardLabels>;
     /** Largest scale of the sticker layer relative to the Figma size. Defaults to 1.15. */
     maxScale?: number;

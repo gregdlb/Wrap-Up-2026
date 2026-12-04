@@ -327,6 +327,7 @@ function addStickerPop(timeline, sticker, at, { duration = 0.35, turn = 0 } = {}
 
 // src/cared-for-card/cared-for-card.ts
 var DEFAULT_LABELS = { visit: "visit", visits: "visits", since: "Since", people: "people" };
+var SPANISH_SINCE = "Desde el";
 var STICKER_FRAME = { width: 360, height: 360 };
 var STICKER = { x: 39.37, y: 285.01, tilt: 2 };
 var ROW_COLORS = [
@@ -412,17 +413,27 @@ function heartImage(size, assetBaseUrl) {
   image.src = heartUrl(assetBaseUrl);
   return image;
 }
-function formatDay(date, locale) {
+function formatSinceDay(date, year, locale) {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date);
   if (!match)
     return null;
-  const day = new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3])));
-  return new Intl.DateTimeFormat(locale, { month: "long", day: "numeric", timeZone: "UTC" }).format(day);
+  const dayYear = Number(match[1]);
+  const day = new Date(Date.UTC(dayYear, Number(match[2]) - 1, Number(match[3])));
+  const withYear = typeof year === "number" && dayYear !== year;
+  return new Intl.DateTimeFormat(locale, {
+    month: "long",
+    day: "numeric",
+    ...withYear ? { year: "numeric" } : {},
+    timeZone: "UTC"
+  }).format(day);
+}
+function isSpanish(locale) {
+  return /^es(-|$)/i.test(locale);
 }
 var HANDS_VIDEO_SECONDS = 5;
 function mountCaredForCard(targets, data, options = {}) {
-  const { locale = "en-US", autoplay = false, onComplete, maxScale, assetBaseUrl } = options;
-  const labels = { ...DEFAULT_LABELS, ...options.labels };
+  const { locale = "en", autoplay = false, onComplete, maxScale, assetBaseUrl } = options;
+  const labels = { ...DEFAULT_LABELS, ...isSpanish(locale) && { since: SPANISH_SINCE }, ...options.labels };
   const people = data.people.map((person) => ({ name: person.name, visits: Math.max(0, Math.round(person.visits)) }));
   const single = people.length === 1;
   const numberFormat = new Intl.NumberFormat(locale, { maximumFractionDigits: 0 });
@@ -482,7 +493,7 @@ function mountCaredForCard(targets, data, options = {}) {
     const { at, stagger, duration, offsetX } = TIMING.rows;
     timeline.fromTo(rows, { "--wu-x": offsetX }, { "--wu-x": 0, duration, ease: "power2.out", stagger }, at).fromTo(rows, { opacity: 0 }, { opacity: 1, duration: duration * 0.75, ease: "power1.out", stagger }, at);
   }
-  const since = data.since ? formatDay(data.since, locale) : null;
+  const since = data.since ? formatSinceDay(data.since, data.year, locale) : null;
   const total = people.reduce((sum, person) => sum + person.visits, 0);
   const stickerText = single ? since && `${labels.since} ${since}` : people.length > 1 && `${format(people.length)} ${labels.people}, ${format(total)} ${visitsLabel(total)}`;
   const shell = targets.sticker && stickerText ? createCardShell(targets.sticker, { className: "wu-cared-for-sticker", frame: STICKER_FRAME, maxScale }) : null;

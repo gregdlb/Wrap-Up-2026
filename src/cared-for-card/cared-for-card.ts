@@ -16,7 +16,12 @@ export interface CaredForPerson {
 export interface CaredForCardData {
   /** One or more people, in the order they should appear (most visits first). */
   people: CaredForPerson[];
-  /** Day of the first visit as `YYYY-MM-DD`. With one person the sticker reads "Since March 4". */
+  /** The year of the Wrap Up, e.g. 2026. A first visit in another year shows its year on the sticker. */
+  year: number;
+  /**
+   * Day of the first visit as `YYYY-MM-DD`. With one person the sticker reads "Since March 4",
+   * or "Since October 28, 2024" when the day is not in `year`.
+   */
   since?: string;
 }
 
@@ -33,15 +38,22 @@ export interface CaredForCardTargets {
 export interface CaredForCardLabels {
   visit: string;
   visits: string;
-  /** Word before the date on the sticker: "Since March 4". */
+  /** Words before the date on the sticker: "Since March 4". Defaults to "Since", or "Desde el" for `locale: 'es'`. */
   since: string;
   /** Word after the count on the sticker for several people: "2 people, 214 visits". */
   people: string;
 }
 
+/**
+ * Language of the date on the sticker: 'en' ("Since March 4") or 'es' ("Desde el 4 de marzo").
+ * Any BCP 47 tag works too (e.g. 'en-US', 'es-MX'): the date and the numbers follow it, and a Spanish one
+ * also gives the Spanish words before the date.
+ */
+export type CaredForCardLocale = 'en' | 'es' | (string & {});
+
 export interface CaredForCardOptions extends WrapUpOptions {
-  /** Locale for the date and number formatting. Defaults to "en-US". */
-  locale?: string;
+  /** Locale for the date and number formatting. Defaults to 'en'. */
+  locale?: CaredForCardLocale;
   labels?: Partial<CaredForCardLabels>;
   /** Largest scale of the sticker layer relative to the Figma size. Defaults to 1.15. */
   maxScale?: number;
@@ -52,6 +64,8 @@ export interface CaredForCardOptions extends WrapUpOptions {
 export type CaredForCardController = WrapUpController;
 
 const DEFAULT_LABELS: CaredForCardLabels = { visit: 'visit', visits: 'visits', since: 'Since', people: 'people' };
+/** The words before the date in Spanish: "Desde el 4 de marzo". */
+const SPANISH_SINCE = 'Desde el';
 
 /** The Figma "Who · hands card" frame, which holds the hands illustration (the app's MP4) and the sticker. */
 const STICKER_FRAME = { width: 360, height: 360 };
@@ -157,12 +171,28 @@ function heartImage(size: number, assetBaseUrl: string | undefined): HTMLImageEl
   return image;
 }
 
-/** Reads `YYYY-MM-DD` as a calendar day and prints it like "March 4". */
-function formatDay(date: string, locale: string): string | null {
+/**
+ * Reads `YYYY-MM-DD` as a calendar day and prints it like "March 4" ("4 de marzo"), or with its year,
+ * "October 28, 2024" ("28 de octubre de 2024"), when it is not in `year`.
+ */
+export function formatSinceDay(date: string, year: number | undefined, locale: string): string | null {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date);
   if (!match) return null;
-  const day = new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3])));
-  return new Intl.DateTimeFormat(locale, { month: 'long', day: 'numeric', timeZone: 'UTC' }).format(day);
+  const dayYear = Number(match[1]);
+  const day = new Date(Date.UTC(dayYear, Number(match[2]) - 1, Number(match[3])));
+  // Without a `year` (an older caller), the date stays as it was: without its year.
+  const withYear = typeof year === 'number' && dayYear !== year;
+  return new Intl.DateTimeFormat(locale, {
+    month: 'long',
+    day: 'numeric',
+    ...(withYear ? { year: 'numeric' } : {}),
+    timeZone: 'UTC',
+  }).format(day);
+}
+
+/** Whether `locale` is Spanish ('es', 'es-MX', ...). */
+function isSpanish(locale: string): boolean {
+  return /^es(-|$)/i.test(locale);
 }
 
 /**
@@ -183,8 +213,8 @@ export function mountCaredForCard(
   data: CaredForCardData,
   options: CaredForCardOptions = {},
 ): CaredForCardController {
-  const { locale = 'en-US', autoplay = false, onComplete, maxScale, assetBaseUrl } = options;
-  const labels = { ...DEFAULT_LABELS, ...options.labels };
+  const { locale = 'en', autoplay = false, onComplete, maxScale, assetBaseUrl } = options;
+  const labels = { ...DEFAULT_LABELS, ...(isSpanish(locale) && { since: SPANISH_SINCE }), ...options.labels };
   const people = data.people.map((person) => ({ name: person.name, visits: Math.max(0, Math.round(person.visits)) }));
   const single = people.length === 1;
   const numberFormat = new Intl.NumberFormat(locale, { maximumFractionDigits: 0 });
@@ -258,7 +288,7 @@ export function mountCaredForCard(
       .fromTo(rows, { opacity: 0 }, { opacity: 1, duration: duration * 0.75, ease: 'power1.out', stagger }, at);
   }
 
-  const since = data.since ? formatDay(data.since, locale) : null;
+  const since = data.since ? formatSinceDay(data.since, data.year, locale) : null;
   const total = people.reduce((sum, person) => sum + person.visits, 0);
   const stickerText = single
     ? since && `${labels.since} ${since}`

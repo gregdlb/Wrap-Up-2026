@@ -1,9 +1,16 @@
-import { mountCaredForCard, type CaredForPerson } from '../../src';
+import { mountCaredForCard, type CaredForCardLocale, type CaredForPerson } from '../../src';
 import { pick, randomInt, type DemoScreen } from '../screen';
 import { mountVideo } from '../video';
 
 let people: CaredForPerson[] = [{ name: 'Rosa', visits: 214 }];
 let since = '2026-03-04';
+let locale: CaredForCardLocale = 'en';
+
+/** The year of the Wrap Up. A first visit in another year shows its year on the sticker. */
+const YEAR = 2026;
+/** First visits to try: in the year, and before it (the longest Spanish date). */
+const SINCE_IN_YEAR = '2026-03-04';
+const SINCE_BEFORE = '2024-09-28';
 
 const NAMES = ['Rosa', 'Daniel', 'Eleanor', 'Walter', 'Joe', 'Guadalupe', 'Margaret', 'Maximiliano', 'Bernadette'];
 const arc = new URL('../assets/screens/08/arc.svg', import.meta.url).href;
@@ -32,10 +39,10 @@ export const caredForScreen: DemoScreen = {
   cardBox: { left: 0, top: 415, right: 0, bottom: 7 },
 
   render({ layers, controls, rerender, replay }) {
-    const data = { people, since };
+    const data = { people, year: YEAR, since };
     // The names go into the headline; the shell puts this slot where the first headline row is.
     const namesSlot = document.createElement('div');
-    const card = mountCaredForCard({ names: namesSlot, sticker: layers.card }, data, { onComplete: replay });
+    const card = mountCaredForCard({ names: namesSlot, sticker: layers.card }, data, { locale, onComplete: replay });
     const hands = mountVideo(HANDS, HANDS_BOX);
 
     const update = (next: CaredForPerson[]) => {
@@ -61,6 +68,26 @@ export const caredForScreen: DemoScreen = {
       since = value;
       rerender();
     });
+    const setSince = (value: string) => {
+      since = value;
+      rerender();
+    };
+    controls.buttons([
+      { label: `In ${YEAR}`, pressed: since.startsWith(String(YEAR)), onClick: () => setSince(SINCE_IN_YEAR) },
+      { label: `Before ${YEAR}`, pressed: !since.startsWith(String(YEAR)), onClick: () => setSince(SINCE_BEFORE) },
+    ]);
+    controls.select(
+      'Locale (sticker date)',
+      [
+        { value: 'en', label: "English ('en')" },
+        { value: 'es', label: "Spanish ('es')" },
+      ],
+      locale,
+      (value) => {
+        locale = value;
+        rerender();
+      },
+    );
 
     const total = people.reduce((sum, person) => sum + person.visits, 0);
     const single = people.length === 1;

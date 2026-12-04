@@ -3,6 +3,7 @@ export type {
   CaredForCardController,
   CaredForCardData,
   CaredForCardLabels,
+  CaredForCardLocale,
   CaredForCardOptions,
   CaredForCardTargets,
   CaredForPerson,

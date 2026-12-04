@@ -438,7 +438,7 @@ number counts up with it, done by 2.0 s.
 
 ```js
 import { mountCaredForCard } from './CaredForCard.js';
-const card = mountCaredForCard({ names: namesSlot, sticker: handsContainer }, { people: [{ name: 'Rosa', visits: 152 }, { name: 'Daniel', visits: 62 }], since: '2026-03-04' });
+const card = mountCaredForCard({ names: namesSlot, sticker: handsContainer }, { people: [{ name: 'Rosa', visits: 152 }, { name: 'Daniel', visits: 62 }], year: 2026, since: '2026-03-04' });
 card.play();
 ```
 
@@ -459,17 +459,32 @@ Screen 08 has its data in two places, so this card takes two elements instead of
 | Data | Type | |
 | --- | --- | --- |
 | `people` | `{ name: string, visits: number }[]` | One or more people, in display order. |
+| `year` | `number` | The year of the Wrap Up (`2026`), as in BusiestMonthCard. A first visit in another year shows its year on the sticker. |
 | `since` | `'YYYY-MM-DD'`, optional | Day of the first visit, for the sticker of the one-person variant. |
 
 - One person: the name with a heart; the sticker reads "Since March 4". The visits are in the app's headline
   ("214 visits together"), not in the component.
+- The sticker's date has a year only when `since` is not in `year`:
+
+  | `since` (with `year: 2026`) | `locale: 'en'` (default) | `locale: 'es'` |
+  | --- | --- | --- |
+  | `'2026-03-04'` | Since March 4 | Desde el 4 de marzo |
+  | `'2024-10-28'` | Since October 28, 2024 | Desde el 28 de octubre de 2024 |
+
+  The longest date, "Desde el 28 de septiembre de 2024", stays on one line on the sticker, inside the screen,
+  on phones 360 to 412 px wide.
 - Several people: a row each, with a white badge that counts the visits; the sticker reads
   "2 people, 214 visits". Row colors follow Figma for the first two (`yellow-300`, `violet-300`) and continue
   with `violet-200`, `orange-200` and `olive-300`, then start over. The highlight keeps 10 px of padding on the
   left and 8 px on the right of the name.
 
-Options: the shared ones (`maxScale` applies to the sticker), plus `labels`
-(`{ visit, visits, since: 'Since', people: 'people' }`) and `assetBaseUrl` for the heart image.
+Options: the shared ones (`maxScale` applies to the sticker), plus:
+
+| Option | Default | |
+| --- | --- | --- |
+| `locale` | `'en'` | `'en'` or `'es'`: the language of the sticker's date and the number formatting. With `'es'` the words before the date are "Desde el". Any BCP 47 tag works too (`'en-US'`, `'es-MX'`). |
+| `labels` | `{ visit: 'visit', visits: 'visits', since: 'Since', people: 'people' }` | Texts. `since` defaults to `'Desde el'` with `locale: 'es'`; the other words stay English unless you pass them. |
+| `assetBaseUrl` | the `assets` folder | Folder of the heart image. |
 
 Motion: rows slide in one by one from 0.6 s, 150 ms apart; the badge numbers count up until 2.0 s; the sticker
 pops in at 2.0 s.
