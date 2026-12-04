@@ -13,7 +13,7 @@ import { busiestMonthScreen } from './screens/busiest-month';
 import { caredForScreen } from './screens/cared-for';
 import { firstVisitScreen } from './screens/first-visit';
 import { hoursScreen } from './screens/hours';
-import { introScreen } from './screens/intro';
+import { introScreen, setIntroLocale, type IntroLocale } from './screens/intro';
 import { payScreen } from './screens/pay';
 import { thankYouScreen } from './screens/thank-you';
 import { topCaregiverScreen } from './screens/top-caregiver';
@@ -95,6 +95,7 @@ const ui = {
   title: byId('title'),
   screenSelect: byId<HTMLSelectElement>('screen-select'),
   device: byId<HTMLSelectElement>('device'),
+  locale: byId<HTMLSelectElement>('locale'),
   controls: byId('controls'),
   replay: byId<HTMLButtonElement>('replay'),
   seek: byId<HTMLInputElement>('seek'),
@@ -484,6 +485,8 @@ function render() {
   if (story) ui.controls.replaceChildren();
   ui.title.textContent = story ? `${STORY.label} · ${screen.label}` : screen.label;
   ui.seek.closest<HTMLElement>('.field')!.style.display = story ? 'none' : '';
+  // The language of the intro's video: for 01, and for the full story, which opens with it.
+  ui.locale.closest<HTMLElement>('.field')!.style.display = story || screen === introScreen ? '' : 'none';
   ui.screen.style.background = `linear-gradient(to bottom, ${view.backdrop.background[0]}, ${view.backdrop.background[1]})`;
   ui.screen.classList.toggle('screen--dark', view.backdrop.dark === true);
   sound.setTone(view.backdrop.dark ? 'dark' : 'light');
@@ -537,6 +540,11 @@ ui.screenSelect.addEventListener('change', () => {
   if (musicWanted) void playMusic();
 });
 ui.device.addEventListener('change', applyDevice);
+// The intro's language: drawn again at once while it shows, otherwise the next time the story comes to it.
+ui.locale.addEventListener('change', () => {
+  setIntroLocale(ui.locale.value as IntroLocale);
+  if (screen === introScreen) render();
+});
 // Replay: the screen from its start, or the whole story from 01.
 ui.replay.addEventListener('click', () => (story ? startStory() : play()));
 ui.seek.addEventListener('input', () => {

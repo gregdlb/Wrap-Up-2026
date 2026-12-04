@@ -737,13 +737,15 @@ The animator's layers come as video with a transparent background. They are not 
 | `06-personality-juggler` | 06, The Juggler | 1080 x 1080 px | 5 s | loop | 6 s |
 | `01-welcome-gift` (and `.jpg`, its first frame) | 01, the gift paper | 1080 x 2346 px | 1.3 s, 30 fps | once | 11.5 s for the whole of 01 |
 | `01-what-a-year` | 01, "What a year" and 2026 | 1080 x 2346 px | 3.43 s, 30 fps | once | |
+| `01-what-a-year-es` | the same in Spanish: "¡Qué año!" | 1080 x 2346 px | 3.43 s, 30 fps | once | |
 | `01-with-brevy` | 01, the Brevy logo | 1080 x 2346 px | 5.93 s, 30 fps | once | |
 | `04-hours-sun-moon` | 04 Hours | 1080 x 1200 px | 5 s, 24 fps | loop | 6 s |
 | `07-weeks-stones` | 07 Weeks in a row | 1080 x 640 px | 3.71 s, 24 fps | loop | 6 s |
 | `08-cared-for-hands` | 08 Who you cared for | 760 x 1000 px | 5 s, 24 fps | once | 6.5 s |
 | `10-top-caregiver-summit` | 10 Top caregiver | 1080 x 1080 px | 4 s, 24 fps | loop | 6 s |
 
-None has sound; the files are 0.1–1.6 MB each, except `01-what-a-year` (4.6 MB as `.mov`, 2.4 MB as `.webm`).
+None has sound; the files are 0.1–1.6 MB each, except `01-what-a-year` and `01-what-a-year-es` (4.5–4.6 MB as
+`.mov`, 2.4 MB as `.webm`).
 Every month of 05 and every personality of 06 has its video. All pictures are 3 video px per Figma px.
 
 **Once or loop.** A video marked "loop" ends where it starts: it repeats for as long as its screen is shown and
@@ -841,7 +843,7 @@ the animator's reference video of the whole intro, after a pause of 1.5 s on the
 - With `prefers-reduced-motion` only the last frame of `01-with-brevy` shows: the logo. The other two videos
   end empty, so they need not be fetched at all then.
 - **Texts and header come from Figma, not from the videos**, with one exception: "What a year" is part of the
-  `01-what-a-year` picture and cannot be changed. On the gift (frame "01 Welcome · Gift") there are "2026"
+  `01-what-a-year` picture and cannot be changed; for Spanish there is a second file (see below). On the gift (frame "01 Welcome · Gift") there are "2026"
   (Rethink Sans ExtraBold 72 px, yellow-300, at left 16, top 120) and "Psst, Maria. / Your year is ready /
   to unwrap" (Rethink Sans Medium 16 px, line height 1.3, beige-50, at left 18, top 222), with the user's name.
   The demo fades them in over the first 0.3 s and out at 2.05–2.35 s, while the ribbon unties: they are gone
@@ -849,6 +851,22 @@ the animator's reference video of the whole intro, after a pause of 1.5 s on the
 - **SoundButton and Close stay for the whole intro**, where they are on every screen. The Brevy logo of the
   header leaves with the texts (the intro ends with its own large logo). 01 has no progress bar in Figma;
   the demo shows it only in the full story.
+- **Language of the video.** "What a year" is the only part with text in its picture, so it is the only one
+  with a version per language: `01-what-a-year.mov/.webm` (English) and `01-what-a-year-es.mov/.webm`
+  (Spanish, "¡Qué año!"). Use the file of the user's language when the app has it, otherwise the English one:
+
+  ```js
+  const WHAT_A_YEAR = { en: '01-what-a-year', es: '01-what-a-year-es' };
+  const name = WHAT_A_YEAR[locale] ?? WHAT_A_YEAR.en; // 'es-MX' etc.: use locale.split('-')[0]
+  // <source src={`${name}.mov`} type='video/mp4; codecs="hvc1"'> then <source src={`${name}.webm`} type="video/webm">
+  ```
+
+  Both versions have the same size, length (103 frames) and motion: apart from the words, every frame is
+  identical, so the start time (2.17 s), the order of the layers and everything else stay the same. Take the
+  `.mov` and the `.webm` from the same language. With `prefers-reduced-motion` this part is not shown, so the
+  language does not matter there. The other texts of 01 ("2026", "Psst, Maria. …") are the app's own and are
+  translated with the rest of its copy. The demo has a "Locale" switch for 01 and 00 Full story; it falls back
+  to English when a language has no file.
 - The animator's `01 Confetti` (the confetti alone) and `01 Full_1` (the whole intro as one video with a
   transparent background) are not used: the confetti is already in `01-what-a-year`, and the three parts give
   the same picture as `01 Full_1`.

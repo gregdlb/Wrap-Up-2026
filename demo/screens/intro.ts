@@ -37,6 +37,26 @@ const PAPER = new URL('../../video/01-welcome-gift.jpg', import.meta.url).href;
 
 let name = 'Maria';
 
+/** Languages of the intro's videos. Only "What a year" has text in its picture, so only it has a Spanish file. */
+export type IntroLocale = 'en' | 'es';
+let locale: IntroLocale = 'en';
+
+/** Chosen in the demo panel (01 and 00 Full story); takes effect the next time the intro is drawn. */
+export function setIntroLocale(next: IntroLocale): void {
+  locale = next;
+}
+
+/**
+ * The files of a part in the chosen language: `01-<part>-<locale>.mov/.webm` when both are in `video/`,
+ * otherwise the English `01-<part>.mov/.webm`, so a part without a translation still plays.
+ */
+function partSources(file: string): { hevc: string; webm: string } {
+  const url = (name: string, extension: string) => videoFiles[`../../video/01-${name}.${extension}`];
+  const translated = `${file}-${locale}`;
+  const name = locale !== 'en' && url(translated, 'mov') && url(translated, 'webm') ? translated : file;
+  return { hevc: url(name, 'mov') ?? '', webm: url(name, 'webm') ?? '' };
+}
+
 /** A video this far behind the clock is put where the clock is, once this much of it has arrived beyond that point. */
 const LATE_SECONDS = 0.3;
 const CATCH_UP_BUFFER_SECONDS = 0.5;
@@ -135,10 +155,9 @@ export const introScreen: DemoScreen = {
     // With reduced motion the screen is its last picture from the start. That is the last frame of the logo
     // video alone (the other two end empty), so only that one is fetched.
     const steps = (still ? PARTS.slice(0, 1) : PARTS).map(({ file, at }) => {
-      const url = (extension: string) => videoFiles[`../../video/01-${file}.${extension}`] ?? '';
       // Only the gift paper, which the screen opens with, is fetched at once; see below.
       const video = mountVideo(
-        { hevc: url('mov'), webm: url('webm') },
+        partSources(file),
         { width: 360, height: 782 },
         { deferLoad: !still && at > HOLD_SECONDS },
       );
